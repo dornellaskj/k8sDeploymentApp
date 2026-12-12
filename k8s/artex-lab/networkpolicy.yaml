@@ -1,0 +1,127 @@
+# Default deny for every pod in the namespace, then explicit allows.
+# externalTrafficPolicy: Local on the LoadBalancer Services keeps the LAN client IP
+# so the ipBlock rules below can match it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: artex-lab
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# Artex egress: DNS, Ollama, Juice Shop, Postgres. Nothing else (no internet, LAN, or K8s API).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: artex-egress
+  namespace: artex-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: artex
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app: ollama
+      ports:
+        - protocol: TCP
+          port: 11434
+    - to:
+        - podSelector:
+            matchLabels:
+              app: juice-shop
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - podSelector:
+            matchLabels:
+              app: artex-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# Artex UI reachable from the LAN only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: artex-ingress
+  namespace: artex-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: artex
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 192.168.86.0/24
+      ports:
+        - protocol: TCP
+          port: 8787
+---
+# Juice Shop reachable from the LAN and from Artex; it has no egress at all
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: juice-shop-ingress
+  namespace: artex-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: juice-shop
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 192.168.86.0/24
+        - podSelector:
+            matchLabels:
+              app: artex
+      ports:
+        - protocol: TCP
+          port: 3000
+---
+# Postgres accepts connections from Artex only and has no egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-ingress
+  namespace: artex-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: artex-postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: artex
+      ports:
+        - protocol: TCP
+          port: 5432

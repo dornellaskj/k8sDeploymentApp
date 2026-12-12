@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: artex
+  namespace: artex-lab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: artex
+  template:
+    metadata:
+      labels:
+        app: artex
+    spec:
+      # No Kubernetes API access from inside the pod
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: kevin-surface-book
+      containers:
+      - name: artex
+        image: ghcr.io/baarai/artex:0.7.1
+        ports:
+          - containerPort: 8787
+        securityContext:
+          allowPrivilegeEscalation: false
+        env:
+          - name: ARTEX_SANDBOX
+            value: "off"
+          - name: ARTEX_PG_HOST
+            value: postgres
+          - name: ARTEX_PG_PORT
+            value: "5432"
+          - name: ARTEX_PG_USER
+            value: artex
+          - name: ARTEX_PG_DBNAME
+            value: artex
+          - name: ARTEX_PG_SSLMODE
+            value: disable
+          - name: ARTEX_PG_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: artex-secrets
+                key: POSTGRES_PASSWORD
+          - name: ARTEX_JWT_KEY_DIR
+            value: /app/keys
+          # Lets the UI model list and connection test reach Ollama on a private address
+          - name: ARTEX_LLM_PRIVATE_ENDPOINTS
+            value: ollama.default.svc.cluster.local:11434
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 2Gi
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8787
+          periodSeconds: 10
+        volumeMounts:
+          - name: data
+            mountPath: /app/data
+          - name: keys
+            mountPath: /app/keys
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: artex-lab-data-pvc
+        - name: keys
+          persistentVolumeClaim:
+            claimName: artex-lab-keys-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: artex
+  namespace: artex-lab
+spec:
+  selector:
+    app: artex
+  ports:
+    - port: 8787
+      targetPort: 8787
+  type: LoadBalancer
+  externalTrafficPolicy: Local

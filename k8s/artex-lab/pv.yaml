@@ -1,0 +1,70 @@
+# Create the host directories on kevin-surface-book before applying:
+#   sudo mkdir -p /artex-lab/pg /artex-lab/data /artex-lab/keys
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: artex-lab-pg-pv
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /artex-lab/pg
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - kevin-surface-book
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: artex-lab-data-pv
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /artex-lab/data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - kevin-surface-book
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: artex-lab-keys-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /artex-lab/keys
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - kevin-surface-book
