@@ -87,4 +87,7 @@ spec:
     - port: 8787
       targetPort: 8787
   type: LoadBalancer
-  externalTrafficPolicy: Local
+  externalTrafficPolicy: Cluster
+  # Enforced by kube-proxy on the LB IP, before the SNAT the Cluster policy applies
+  loadBalancerSourceRanges:
+    - 192.168.86.0/24

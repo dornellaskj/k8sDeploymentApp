@@ -51,4 +51,6 @@ spec:
     - port: 3000
       targetPort: 3000
   type: LoadBalancer
-  externalTrafficPolicy: Local
+  externalTrafficPolicy: Cluster
+  loadBalancerSourceRanges:
+    - 192.168.86.0/24
