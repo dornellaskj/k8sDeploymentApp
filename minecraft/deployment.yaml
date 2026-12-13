@@ -23,7 +23,7 @@ spec:
         - name: EULA
           value: "TRUE"
         - name: VERSION
-          value: "LATEST"
+          value: "1.26.63.1"
         - name: DIFFICULTY
           value: "normal"
         - name: SERVER_PORT
