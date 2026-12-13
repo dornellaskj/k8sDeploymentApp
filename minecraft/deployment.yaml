@@ -31,7 +31,7 @@ spec:
         - name: SERVER_PORT
           value: "19132"
         - name: TRANSPORT
-          value: "nethernet"
+          value: "raknet"
         - name: ALLOW_LIST
           value: "false"
         ports:
