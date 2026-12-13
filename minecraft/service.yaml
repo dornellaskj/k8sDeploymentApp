@@ -10,7 +10,25 @@ spec:
   selector:
     app: minecraft
   ports:
-    - name: bedrock
-      protocol: UDP
+    # NetherNet signaling
+    - name: signaling
+      protocol: TCP
       port: 19132
       targetPort: 19132
+    # NetherNet gameplay: one UDP port per client, must match SERVER_UDP_PORTS
+    - {name: udp-19140, protocol: UDP, port: 19140, targetPort: 19140}
+    - {name: udp-19141, protocol: UDP, port: 19141, targetPort: 19141}
+    - {name: udp-19142, protocol: UDP, port: 19142, targetPort: 19142}
+    - {name: udp-19143, protocol: UDP, port: 19143, targetPort: 19143}
+    - {name: udp-19144, protocol: UDP, port: 19144, targetPort: 19144}
+    - {name: udp-19145, protocol: UDP, port: 19145, targetPort: 19145}
+    - {name: udp-19146, protocol: UDP, port: 19146, targetPort: 19146}
+    - {name: udp-19147, protocol: UDP, port: 19147, targetPort: 19147}
+    - {name: udp-19148, protocol: UDP, port: 19148, targetPort: 19148}
+    - {name: udp-19149, protocol: UDP, port: 19149, targetPort: 19149}
+    - {name: udp-19150, protocol: UDP, port: 19150, targetPort: 19150}
+    - {name: udp-19151, protocol: UDP, port: 19151, targetPort: 19151}
+    - {name: udp-19152, protocol: UDP, port: 19152, targetPort: 19152}
+    - {name: udp-19153, protocol: UDP, port: 19153, targetPort: 19153}
+    - {name: udp-19154, protocol: UDP, port: 19154, targetPort: 19154}
+    - {name: udp-19155, protocol: UDP, port: 19155, targetPort: 19155}

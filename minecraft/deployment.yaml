@@ -31,13 +31,15 @@ spec:
         - name: SERVER_PORT
           value: "19132"
         - name: TRANSPORT
-          value: "raknet"
+          value: "nethernet"
+        - name: SERVER_UDP_PORTS
+          value: "192.168.86.164:19140-19155:19140-19155"
         - name: ALLOW_LIST
           value: "false"
         ports:
         - containerPort: 19132
-          protocol: UDP
-          name: bedrock
+          protocol: TCP
+          name: signaling
         resources:
           requests:
             memory: "4Gi"
