@@ -59,7 +59,7 @@ spec:
         - -c
         - |
           set -e
-          pip install --no-cache-dir mlflow==2.22.0 pymysql==1.1.1 cryptography
+          pip install --no-cache-dir mlflow==2.22.0 pymysql==1.1.1 cryptography "sqlalchemy>=2.0,<2.1" "alembic<1.17"
           ENC_PW=$$(python -c 'import os,urllib.parse as u;print(u.quote(os.environ["DB_PASSWORD"],safe=""))')
           exec mlflow server \
             --host 0.0.0.0 \
