@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlflow
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: mlflow
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rogue1
+        db-node: "true"
+      tolerations:
+      - key: "db-only"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"
+      initContainers:
+      # MLflow does not create the database itself, only its tables.
+      - name: create-mlflow-db
+        image: mysql:8.0.36
+        env:
+        - name: MYSQL_PWD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+        command:
+        - sh
+        - -c
+        - |
+          until mysqladmin ping -h mysql -u root --silent; do echo "waiting for mysql"; sleep 3; done
+          mysql -h mysql -u root -e "CREATE DATABASE IF NOT EXISTS mlflow CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+      containers:
+      - name: mlflow
+        image: python:3.11-slim
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+        command:
+        - sh
+        - -c
+        - |
+          set -e
+          pip install --no-cache-dir mlflow==2.22.0 pymysql==1.1.1 cryptography
+          ENC_PW=$$(python -c 'import os,urllib.parse as u;print(u.quote(os.environ["DB_PASSWORD"],safe=""))')
+          exec mlflow server \
+            --host 0.0.0.0 \
+            --port 5000 \
+            --backend-store-uri "mysql+pymysql://root:$${ENC_PW}@mysql:3306/mlflow" \
+            --artifacts-destination /mlflow-artifacts \
+            --serve-artifacts
+        ports:
+        - containerPort: 5000
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 120
+          periodSeconds: 20
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 2Gi
+        volumeMounts:
+        - name: artifacts
+          mountPath: /mlflow-artifacts
+      volumes:
+      - name: artifacts
+        persistentVolumeClaim:
+          claimName: mlflow-artifacts-pvc
