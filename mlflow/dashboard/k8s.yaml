@@ -1,6 +1,5 @@
-# Build and push (from ml-platform/):
-#   docker build -f deployment/dashboard/Dockerfile -t localhost:32000/product-classifier-dashboard:1.0.0 .
-#   docker push localhost:32000/product-classifier-dashboard:1.0.0
+# Build and push to Harbor (from a node with buildah):
+#   ./build-and-push.sh /path/to/ml-platform 1.0.0
 # Deploy:
 #   kubectl apply --dry-run=server -f mlflow/dashboard/k8s.yaml
 #   kubectl apply -f mlflow/dashboard/k8s.yaml
@@ -33,7 +32,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: dashboard
-          image: localhost:32000/product-classifier-dashboard:1.0.0
+          image: harbor.kevin.local/library/product-classifier-dashboard:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

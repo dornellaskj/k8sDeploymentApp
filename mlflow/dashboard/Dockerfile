@@ -1,4 +1,4 @@
-# Build from ml-platform/:  docker build -f deployment/dashboard/Dockerfile -t product-classifier-dashboard .
+# Build with ./build-and-push.sh /path/to/ml-platform (context = ml-platform/, which holds configs/ and src/)
 # Read-only dashboard: needs MLflow access only (no torch / GPU).
 FROM python:3.11-slim
 WORKDIR /app
